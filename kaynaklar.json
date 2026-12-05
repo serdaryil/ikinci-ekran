@@ -1,0 +1,11 @@
+{
+  "aciklama": "Birlesik yapiya alinan uc acik kaynak proje. 'python3 araclar/birlestir.py' bu commit'leri bilesenler/ altina kopyalar; '--guncel' en yeni commit'i alir ve bu dosyayi gunceller.",
+  "bilesenler": {
+    "uscreen": {"depo": "https://github.com/majmichu1/UScreen", "commit": "76a11a7", "lisans": "MIT", "yazar": "majmichu1",
+                 "ne": "Linux: Android tableti USB ile gercek ikinci monitor + basinca duyarli kalem (Rust host + Android uygulama, EVDI)"},
+    "sparescreen": {"depo": "https://github.com/gustacassel/SpareScreen", "commit": "7b212e7", "lisans": "MIT", "yazar": "Gustavo Cassel",
+                    "ne": "Her isletim sistemi: eski telefonu tarayicidan canli PC paneline cevirir (CPU/GPU/RAM, muzik, foto, yapay zeka kullanimi; Python)"},
+    "usethatscreen": {"depo": "https://github.com/efekurucay/usethatscreen", "commit": "041cc4f", "lisans": "MIT", "yazar": "Yahya Efe Kurucay",
+                      "ne": "Windows/macOS: Android telefon/tableti USB ya da Wi-Fi ile ikinci monitor + dokunmatik + kalem (Rust/Swift host + Android uygulama)"}
+  }
+}
