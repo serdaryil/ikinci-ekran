@@ -37,6 +37,22 @@
     return Math.floor(seconds / 86400) + " days";
   }
 
+  // ikinci-ekran: telefonun kamerasiyla okutulan adres kodu da tasir (#kod=...), sayfa kendisi eslesir
+  var qrUrl = null;
+  function drawQr(url) {
+    if (url === qrUrl) return;
+    qrUrl = url;
+    var svg = "";
+    if (url && typeof qrcode === "function") {
+      var q = qrcode(0, "M");
+      q.addData(url);
+      q.make();
+      svg = q.createSvgTag(6, 2);
+    }
+    $("qr").innerHTML = svg;
+    $("waiting-qr").innerHTML = svg;
+  }
+
   function spaced(code) { return code ? code.slice(0, 3) + " " + code.slice(3) : "------"; }
 
   function act(action, extra) {
@@ -285,6 +301,7 @@
       $("names").textContent = "";
     }
     $("code").textContent = spaced(state.code);
+    drawQr(state.phone_url && state.code ? state.phone_url + "/#kod=" + state.code : "");
     var waiting = state.waiting;
     $("waiting-card").className = "card" + (waiting ? " shown" : "");
     if (waiting) {

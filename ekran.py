@@ -5,6 +5,7 @@
     python3 ekran.py panel [--demo]     # panel: telefonda tarayicidan canli PC paneli (her isletim sistemi)
     python3 ekran.py monitor            # ikinci monitor: Linux -> monitor-linux, Windows/macOS -> monitor-win-mac
     python3 ekran.py kur monitor        # ikinci monitor bileseninin derleme komutlari (once goster, --calistir ile yap)
+    python3 ekran.py pencere            # bilgisayarin ekraninda panel penceresi: esleme kodu + QR
 
 Bilesenler bilesenler/ altinda: panel, monitor-linux, monitor-win-mac. Sadece standart kutuphane kullanir."""
 from __future__ import annotations
@@ -93,6 +94,32 @@ def monitor_komutu(os_: str | None = None) -> list[str] | None:
     return None
 
 
+def pencere_adresi(port: int = PANEL_PORT) -> str:
+    """Bilgisayardaki panel penceresi (kod + QR). Anahtar panelin kendi dosyasindan (~/.sparescreen/panel.key)."""
+    sys.path.insert(0, str(BIL / "panel"))
+    from sparescreen.panel import panel_key
+    return f"http://localhost:{port}/panel.html#key={panel_key()}"
+
+
+def pencere_ac(bekle: float = 0) -> int:
+    import time
+    import urllib.request
+    son = time.time() + bekle
+    while True:
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{PANEL_PORT}/", timeout=2)
+            break
+        except Exception:  # noqa: BLE001
+            if time.time() > son:
+                print("panel calismiyor", file=sys.stderr)
+                return 2
+            time.sleep(1)
+    sys.path.insert(0, str(BIL / "panel"))
+    from sparescreen.appwindow import open_window
+    open_window(pencere_adresi())
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="ekran", description=__doc__.splitlines()[0])
     alt = ap.add_subparsers(dest="komut", required=True)
@@ -100,6 +127,8 @@ def main(argv: list[str] | None = None) -> int:
     p = alt.add_parser("panel")
     p.add_argument("ek", nargs=argparse.REMAINDER, help="panel secenekleri (ornek: --demo --no-usb)")
     alt.add_parser("monitor")
+    pc = alt.add_parser("pencere")
+    pc.add_argument("--bekle", type=float, default=0, help="panel acilana kadar en fazla bu kadar saniye bekle")
     k = alt.add_parser("kur")
     k.add_argument("ne", choices=["monitor"])
     k.add_argument("--calistir", action="store_true")
@@ -119,6 +148,8 @@ def main(argv: list[str] | None = None) -> int:
         cmd, env = panel_komutu(a.ek)
         print("Panel:", " ".join(cmd))
         return subprocess.call(cmd, env=env)
+    if a.komut == "pencere":
+        return pencere_ac(a.bekle)
     if a.komut == "monitor":
         cmd = monitor_komutu()
         if not cmd:

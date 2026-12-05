@@ -19,7 +19,10 @@
   <iframe id="app" allowfullscreen></iframe>
   <script>
     // Pass the parameters (?screen=, ?theme=...) on to the dashboard.
-    document.getElementById("app").src = "app.html" + location.search;
+    // ikinci-ekran: QR'dan gelen esleme kodunu (#kod=...) da gecir, sonra adresten sil.
+    var kod = /[#&]kod=\d{6}/.test(location.hash) ? location.hash : "";
+    if (kod && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+    document.getElementById("app").src = "app.html" + location.search + kod;
   </script>
 </body>
 </html>

@@ -15,7 +15,7 @@
 
   function sendCode() {
     var code = $("pair-code").value.replace(/\D/g, "");
-    if (code.length !== 6) { $("pair-msg").textContent = "The code has 6 digits."; return; }
+    if (code.length !== 6) { $("pair-msg").textContent = "Kod 6 haneli."; return; }
     $("pair-msg").textContent = "";
     request("POST", "pair", { code: code }, function (status, data) {
       if (status === 200) {
@@ -25,11 +25,11 @@
         startEvents();
         startRotation();
       } else if (status === 429) {
-        $("pair-msg").textContent = "Too many attempts. Try again in " + data.retry_in + " s.";
+        $("pair-msg").textContent = "Çok fazla deneme. " + data.retry_in + " sn sonra tekrar dene.";
       } else if (status === 403) {
-        $("pair-msg").textContent = "Wrong code. " + data.attempts_left + " attempts left.";
+        $("pair-msg").textContent = "Kod yanlış (QR eskiyse yenisini okut). " + data.attempts_left + " deneme hakkı kaldı.";
       } else {
-        $("pair-msg").textContent = "Can't reach the PC. Is İkinci Ekran running?";
+        $("pair-msg").textContent = "Bilgisayara ulaşılamıyor. İkinci Ekran çalışıyor mu?";
       }
     });
   }
@@ -62,9 +62,15 @@
     };
   }
 
+  // ikinci-ekran: QR'dan gelen adres kodu tasir (#kod=123456): yazmadan eslesir, kod adresten silinir
+  var qrCode = (/[#&]kod=(\d{6})/.exec(location.hash) || [])[1];
+  if (qrCode && window.history && history.replaceState) history.replaceState(null, "", location.pathname);
+
   request("GET", "auth", null, function (status, data) {
-    if (status === 200 && !data.paired) showPairing();
-    else startEvents();
+    if (status === 200 && !data.paired) {
+      showPairing();
+      if (qrCode) { $("pair-code").value = qrCode; sendCode(); }
+    } else startEvents();
   });
 
   // After the PC sleeps (or the Wi-Fi changes) the stream can stay "open" with nothing
