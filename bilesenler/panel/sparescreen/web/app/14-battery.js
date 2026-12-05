@@ -10,7 +10,7 @@
   if (navigator.getBattery) {
     try {
       navigator.getBattery().then(function (b) {
-        // Desktops without a battery report "full and charging": not worth showing.
+        // Desktops without a battery report "dolu, şarj oluyor": not worth showing.
         var noBattery = b.level === 1 && b.charging && b.chargingTime === 0;
         if (!noBattery) browserBattery = b;
       }, function () {});

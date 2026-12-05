@@ -99,18 +99,24 @@
     setRing(cpu, sys.cpu.percent);
     var cpuLevels = tempLevels(sys.cpu.temp_limit, 75, 90);
     setTemp(cpu, sys.cpu.temp, cpuLevels[0], cpuLevels[1]);
-    setExtra(cpu, sys.cpu.power, sys.cpu.temp === null ? sys.sensors_hint || "no temperature sensor" : "");
+    setExtra(cpu, sys.cpu.power, sys.cpu.temp === null ? sys.sensors_hint || "sıcaklık sensörü yok" : "");
     renderCores(q(cpu, ".cores"), sys.cpu.cores);
     setRows("cpu-rows", [
       // average clock / fastest core
-      ["Clock", sys.cpu.clock ? decimal(sys.cpu.clock / 1000) + (sys.cpu.clock_max ? " / " + ghz(sys.cpu.clock_max) : " GHz") : null],
+      ["Hız", sys.cpu.clock ? decimal(sys.cpu.clock / 1000) + (sys.cpu.clock_max ? " / " + ghz(sys.cpu.clock_max) : " GHz") : null],
       [cfg.cpu_fan ? fanName(cfg.cpu_fan) : "", cfg.cpu_fan ? fanText(sys, cfg.cpu_fan) : null, "fan"]
     ]);
 
     var gpu = $("gpu");
     var g = sys.gpu;
     setName(gpu, g && g.name);
-    if (g) {
+    gpu.classList.toggle("gpu-lost", !!(g && g.lost));
+    if (g && g.lost) {                       // ikinci-ekran: kart cevap vermiyor (veri yolundan dustu)
+      setRing(gpu, null);
+      setTemp(gpu, null);
+      var at = new Date(g.lost_at * 1000);
+      setExtra(gpu, null, "KART KOPTU · " + pad(at.getHours()) + ":" + pad(at.getMinutes()) + " · son ölçümler kaydedildi");
+    } else if (g) {
       setRing(gpu, g.percent);
       var gpuLevels = tempLevels(g.temp_limit, 75, 85);
       setTemp(gpu, g.temp, gpuLevels[0], gpuLevels[1]);
@@ -123,14 +129,14 @@
         q(gpu, ".mem").textContent = "VRAM " + gb(g.mem_used) + " / " + gb(g.mem_total) + " GB";
       }
       setRows("gpu-rows", [
-        ["Clock", g.clock ? Math.round(g.clock) + " MHz" : null],
-        ["Memory", g.mem_clock ? Math.round(g.mem_clock) + " MHz" : null],
+        ["Hız", g.clock ? Math.round(g.clock) + " MHz" : null],
+        ["Bellek", g.mem_clock ? Math.round(g.mem_clock) + " MHz" : null],
         [fanName("GPU"), fanText(sys, "GPU"), "fan"]
       ]);
     } else {
       setRing(gpu, null);
       setTemp(gpu, null);
-      setExtra(gpu, null, "GPU not found");
+      setExtra(gpu, null, "Ekran kartı bulunamadı");
     }
 
     var ram = $("ram");
@@ -141,8 +147,8 @@
     mem.appendChild(document.createTextNode(gb(sys.ram.used)));
     mem.appendChild(el("small", "", "/ " + gb(sys.ram.total) + " GB"));
     setRows("ram-rows", [
-      ["Available", sys.ram.available !== undefined ? size(sys.ram.available) : null],
-      ["Swap", sys.ram.swap_total ? Math.round(sys.ram.swap_percent) + "% of " + size(sys.ram.swap_total) : null],
-      ["Processes", sys.ram.processes]
+      ["Boş", sys.ram.available !== undefined ? size(sys.ram.available) : null],
+      ["Takas", sys.ram.swap_total ? Math.round(sys.ram.swap_percent) + "% · " + size(sys.ram.swap_total) : null],
+      ["Süreçler", sys.ram.processes]
     ]);
   }

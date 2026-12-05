@@ -26,10 +26,10 @@
     box.appendChild(bar);
     var reset = "";
     if (win.resets_at && win.renewed) {
-      reset = "renewed " + (win.weekly ? weekdayTime(win.resets_at) : "at " + clockTime(win.resets_at));
+      reset = "yenilendi " + (win.weekly ? weekdayTime(win.resets_at) : "at " + clockTime(win.resets_at));
     } else if (win.resets_at) {
       var left = win.resets_at - now;
-      reset = "resets in " + duration(left) +
+      reset = "yenilenmesine: " + duration(left) +
         (win.weekly && left > 86400 ? " (" + weekdayTime(win.resets_at) + ")" : " (" + clockTime(win.resets_at) + ")");
     }
     box.appendChild(el("div", "detail limit-reset", reset));
@@ -50,7 +50,7 @@
           showNamed("ai");
           chime();
           toast(done ? "done" : "attention",
-                tool.name + (done ? " · session finished" : " · session needs you"),
+                tool.name + (done ? " · oturum bitti" : " · oturum seni bekliyor"),
                 s.name, done ? "check" : "alert");
         }
       }
@@ -61,7 +61,7 @@
   function sessionList(sessions, now) {
     var list = el("ul", "sessions");
     if (!sessions.length) {
-      list.appendChild(el("li", "empty", "No open sessions"));
+      list.appendChild(el("li", "empty", "Açık oturum yok"));
       return list;
     }
     var STATUS = { busy: "working", idle: "idle" };
@@ -87,7 +87,7 @@
     var h2 = el("h2");
     h2.appendChild(icon("terminal"));
     h2.appendChild(document.createTextNode(tool.name.toUpperCase()));
-    h2.appendChild(el("span", "h2-right", shortNumber(t.input + t.output + t.cache_read) + " tokens today"));
+    h2.appendChild(el("span", "h2-right", shortNumber(t.input + t.output + t.cache_read) + " token bugün"));
     card.appendChild(h2);
 
     var body = el("div", "ai-body");
@@ -96,11 +96,11 @@
     if (tool.limits_hint) limits.appendChild(el("div", "detail small", tool.limits_hint));
     if (tool.week_models && tool.week_models.length) {
       var parts = tool.week_models.map(function (m) { return m.label + " " + shortNumber(m.tokens); });
-      limits.appendChild(el("div", "detail small", "This week: " + parts.join(" · ")));
+      limits.appendChild(el("div", "detail small", "Bu hafta: " + parts.join(" · ")));
     }
     if (tool.limits_updated) {
       var age = now - tool.limits_updated;
-      limits.appendChild(el("div", "detail small ai-updated", "limits updated " + (age < 60 ? "just now" : ago(age) + " ago")));
+      limits.appendChild(el("div", "detail small ai-updated", "limitler güncellendi: " + (age < 60 ? "az önce" : ago(age) + " önce")));
     }
     body.appendChild(limits);
     body.appendChild(sessionList(tool.sessions, now));
@@ -128,7 +128,7 @@
     for (var i = 0; i < tools.length; i++) {
       var line = el("span");
       line.appendChild(el("b", "", tools[i].name.toUpperCase()));
-      line.appendChild(document.createTextNode(" · " + shortNumber(weekTokens(tools[i])) + " this week"));
+      line.appendChild(document.createTextNode(" · " + shortNumber(weekTokens(tools[i])) + " bu hafta"));
       box.appendChild(line);
     }
     box.className = "ai-minor" + (tools.length ? " on" : "");
@@ -152,9 +152,9 @@
     grid.innerHTML = "";
     if (!tools.length) {
       var empty = el("div", "card ai-card");
-      empty.appendChild(el("h2", "", "AI TOOLS"));
-      empty.appendChild(el("div", "detail", "No AI coding tool found on this PC. İkinci Ekran shows " +
-                                            "Claude Code, Codex and Gemini CLI usage when they are installed."));
+      empty.appendChild(el("h2", "", "YAPAY ZEKÂ ARAÇLARI"));
+      empty.appendChild(el("div", "detail", "Bu bilgisayarda yapay zekâ kod aracı bulunamadı. İkinci Ekran " +
+                                            "Claude Code, Codex ve Gemini CLI kuruluysa kullanımlarını gösterir."));
       grid.appendChild(empty);
       return;
     }

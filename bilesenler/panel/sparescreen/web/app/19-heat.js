@@ -5,13 +5,25 @@
   var HEAT_AFTER = 30000;  // ms in the red before alerting
   var heat = {};           // part -> {since, alerted}
 
+  var gpuLostAlerted = false;  // ikinci-ekran: kart koptu uyarisi (bir kez, kart geri gelince sifirlanir)
+
   function checkHeat(sys) {
     if (!sys || sys.error) return;
+    if (sys.gpu && sys.gpu.lost) {
+      if (!gpuLostAlerted) {
+        gpuLostAlerted = true;
+        chime();
+        toast("attention", "Ekran kartı koptu", (sys.gpu.name || "GPU") + " cevap vermiyor · son ölçümler kaydedildi",
+              "alert", 60);
+      }
+      return;
+    }
+    gpuLostAlerted = false;
     var parts = [{ id: "cpu", name: "CPU", temp: sys.cpu.temp, limit: sys.cpu.temp_limit, warn: 75, hot: 90 }];
     if (sys.gpu) parts.push({ id: "gpu", name: "GPU", temp: sys.gpu.temp, limit: sys.gpu.temp_limit, warn: 75, hot: 85 });
     var drives = sys.drives || [];
     for (var i = 0; i < drives.length; i++) {
-      parts.push({ id: "drive" + i, name: drives[i].name || "Drive", temp: drives[i].temp,
+      parts.push({ id: "drive" + i, name: drives[i].name || "Disk", temp: drives[i].temp,
                    limit: drives[i].temp_limit, warn: 60, hot: 70 });
     }
     var now = Date.now();
@@ -25,8 +37,8 @@
         if (!state.alerted && now - state.since >= HEAT_AFTER && cfg.heat_alerts) {
           state.alerted = true;
           chime();
-          toast("attention", p.name + " is very hot",
-                Math.round(p.temp) + "°C" + (known(p.limit) ? " · it slows down at " + Math.round(p.limit) + "°C" : ""),
+          toast("attention", p.name + " çok sıcak",
+                Math.round(p.temp) + "°C" + (known(p.limit) ? " · " + Math.round(p.limit) + "°C'de yavaşlar" : ""),
                 "alert", 15);
         }
       } else {

@@ -31,10 +31,10 @@
   }
 
   function ago(seconds) {
-    if (seconds < 60) return "just now";
+    if (seconds < 60) return "az önce";
     if (seconds < 3600) return Math.floor(seconds / 60) + " min";
     if (seconds < 86400) return Math.floor(seconds / 3600) + " h";
-    return Math.floor(seconds / 86400) + " days";
+    return Math.floor(seconds / 86400) + " gün";
   }
 
   // ikinci-ekran: telefonun kamerasiyla okutulan adres kodu da tasir (#kod=...), sayfa kendisi eslesir
@@ -82,7 +82,7 @@
     for (var i = 0; i < items.length; i++) list.appendChild(items[i]);
   }
 
-  var KIND = { usb: "USB", wifi: "Wi-Fi", pc: "This PC" };
+  var KIND = { usb: "USB", wifi: "Wi-Fi", pc: "Bu bilgisayar" };
 
   function renderDevices(devices) {
     var items = [];
@@ -92,24 +92,24 @@
       var battery = [];
       if (phone.level !== null && phone.level !== undefined) battery.push(phone.level + "%");
       if (phone.temp !== null && phone.temp !== undefined) battery.push(Math.round(phone.temp) + " °C");
-      items.push(row("ok", phone.model, "USB cable" + (battery.length ? " · battery " + battery.join(" · ") : "")));
+      items.push(row("ok", phone.model, "USB kablo" + (battery.length ? " · pil " + battery.join(" · ") : "")));
     }
     for (i = 0; i < devices.paired.length; i++) {
       (function (paired, index) {
-        var detail = "Paired over Wi-Fi" + (paired.address ? " · " + paired.address : "");
-        if (paired.added) detail += " · since " + new Date(paired.added * 1000).toLocaleDateString();
+        var detail = "Wi-Fi ile eşli" + (paired.address ? " · " + paired.address : "");
+        if (paired.added) detail += " · eşlenme: " + new Date(paired.added * 1000).toLocaleDateString();
         items.push(row("ok", paired.name, detail,
-                       { label: "Remove", onclick: function () { act("unpair", { index: index }); } }));
+                       { label: "Çıkar", onclick: function () { act("unpair", { index: index }); } }));
       })(devices.paired[i], i);
     }
     for (i = 0; i < devices.open.length; i++) {
       var open = devices.open[i];
       if (open.kind === "usb" && devices.usb.length) continue;  // already listed by model
       items.push(row(open.kind === "pc" ? "" : "ok", open.name,
-                     "Dashboard open · " + KIND[open.kind] + (open.kind === "wifi" ? " · " + open.address : "") +
+                     "Panel açık · " + KIND[open.kind] + (open.kind === "wifi" ? " · " + open.address : "") +
                      " · " + ago(open.since)));
     }
-    fill($("devices"), items, "No device connected yet.");
+    fill($("devices"), items, "Henüz bağlı cihaz yok.");
   }
 
   var FOUND_BY = { library: "found in a game store's library", mine: "in your games", auto: "detected automatically" };
@@ -122,7 +122,7 @@
       fill($("game-now"), [row("ok", "Playing: " + now.name, FOUND_BY[now.source] || "",
         { label: "Not a game", onclick: function () { act("not_game_add"); } })], "");
     } else {
-      fill($("game-now"), [row("", "No game running",
+      fill($("game-now"), [row("", "Oyun çalışmıyor",
         games.auto ? "Any game in full screen is detected by itself (FPS in games is on)."
                    : "Games from Steam, Epic, GOG, Xbox, EA, Ubisoft, Riot and Battle.net are found by " +
                      "themselves. Others: add them below, or turn on FPS in games to detect them automatically.")], "");
@@ -132,10 +132,10 @@
     for (i = 0; i < games.mine.length; i++) {
       (function (game) {
         mine.push(row("ok", game.name || fileName(game.exe), fileName(game.exe),
-          { label: "Remove", onclick: function () { act("game_remove", { exe: game.exe }); } }));
+          { label: "Çıkar", onclick: function () { act("game_remove", { exe: game.exe }); } }));
       })(games.mine[i]);
     }
-    fill($("my-games"), mine, "None yet.");
+    fill($("my-games"), mine, "Henüz yok.");
     var running = [];
     for (i = 0; i < games.running.length; i++) {
       (function (prog) {
@@ -143,12 +143,12 @@
           { label: "It's a game", onclick: function () { act("game_add", { exe: prog.exe, name: prog.name }); } }));
       })(games.running[i]);
     }
-    fill($("running-apps"), running, "Nothing to show.");
+    fill($("running-apps"), running, "Gösterilecek bir şey yok.");
     var others = [];
     for (i = 0; i < games.not_games.length; i++) {
       (function (prog) {
         others.push(row("", prog.name, "Never taken for a game",
-          { label: "Undo", onclick: function () { act("not_game_remove", { exe: prog.exe }); } }));
+          { label: "Geri al", onclick: function () { act("not_game_remove", { exe: prog.exe }); } }));
       })(games.not_games[i]);
     }
     fill($("not-games"), others, "");
@@ -221,7 +221,7 @@
     $("update-detail").textContent = detail;
     $("update-install").style.display = update.can_install || updating ? "" : "none";
     $("update-install").disabled = updating;
-    $("update-install").textContent = update.status === "failed" ? "Try again" : "Update";
+    $("update-install").textContent = update.status === "failed" ? "Tekrar dene" : "Güncelle";
   }
 
   // An update restarts İkinci Ekran: wait for the new version, then load its window.
@@ -285,18 +285,18 @@
 
   function render(state) {
     $("version").textContent = state.version ? "v" + state.version : "";
-    $("running").textContent = "Running · " + state.local_url.replace("http://", "");
+    $("running").textContent = "Çalışıyor · " + state.local_url.replace("http://", "");
     // A name that a phone already reached survives the router changing the PC's IP: show it first.
     var names = state.names || [];
     var working = names.length && names[0].works ? names[0].url : null;
-    $("phone-url").textContent = working || state.phone_url || "Wi-Fi off (this PC only)";
+    $("phone-url").textContent = working || state.phone_url || "Wi-Fi kapalı (yalnız bu bilgisayar)";
     if (working) {
       $("names").textContent = "Works on your phone and keeps working if the IP changes. By IP: " + state.phone_url;
     } else if (names.length) {
       var urls = [];
       for (var n = 0; n < names.length; n++) urls.push(names[n].url);
-      $("names").textContent = "The phone also tries " + urls.join(" and ") +
-        " and switches to it if it works (keeps working if the IP changes).";
+      $("names").textContent = "Cihaz ayrıca şunları dener: " + urls.join(" ve ") +
+        "; çalışan adrese geçer (IP değişse de çalışır).";
     } else {
       $("names").textContent = "";
     }
@@ -326,7 +326,7 @@
     request("GET", "panel/state", null, function (status, state) {
       if (status === 200 && state) render(state);
       else if (status === 403) $("running").textContent = "Open this window from İkinci Ekran: its tray icon, or the address it prints.";
-      else if (!updating) $("running").textContent = "İkinci Ekran isn't running. Start it again to use this window.";
+      else if (!updating) $("running").textContent = "İkinci Ekran çalışmıyor. Bu pencere için yeniden başlat.";
     });
   }
 
@@ -349,7 +349,7 @@
           }
           if (status === 403) return;  // running, but this window has no key: refresh() says how to open it
           window.close();
-          $("running").textContent = "İkinci Ekran was closed. You can close this window.";
+          $("running").textContent = "İkinci Ekran kapandı. Bu pencereyi kapatabilirsin.";
         });
       }, 1500);
     };

@@ -13,7 +13,7 @@
       return;
     }
     block.style.display = "";
-    block.className = "now-block" + (media.status === "paused" ? " paused" : "");
+    block.className = "now-block" + (media.status === "paused" ? " duraklatıldı" : "");
     $("media-title").textContent = media.title;
     var meta = [];
     if (media.artist) meta.push(media.artist);
@@ -56,8 +56,8 @@
     if (hot && !batteryAlerted) {
       batteryAlerted = true;
       chime();
-      toast("attention", "Phone battery is hot",
-            (known(d.temp) ? Math.round(d.temp) + "°C · " : "") + "unplug it or give it more air", "alert", 15);
+      toast("attention", "Cihazın pili ısındı",
+            (known(d.temp) ? Math.round(d.temp) + "°C · " : "") + "kabloyu çıkar ya da havalandır", "alert", 15);
     } else if (!hot && known(d.temp) && d.temp < BATTERY_RESET) {
       batteryAlerted = false;
     }

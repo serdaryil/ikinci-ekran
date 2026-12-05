@@ -11,15 +11,15 @@
   var RING_LENGTH = 2 * Math.PI * 52;
   var THEMES = ["graphite", "oled", "terracotta", "neon", "terminal", "light"];
   var THEME_INFO = {  // name and colors of the sample dot (card background, accent)
-    graphite: ["Graphite", "#151a20", "#4fa3ff"],
+    graphite: ["Grafit", "#151a20", "#4fa3ff"],
     oled: ["OLED", "#000000", "#4fa3ff"],
-    terracotta: ["Terracotta", "#27211b", "#d97757"],
+    terracotta: ["Kiremit", "#27211b", "#d97757"],
     neon: ["Neon", "#190a3a", "#00f5d4"],
     terminal: ["Terminal", "#04110a", "#39ff7a"],
-    light: ["Light", "#ffffff", "#2f80ed"]
+    light: ["Açık", "#ffffff", "#2f80ed"]
   };
-  var SCREEN_NAMES = { hardware: "Hardware", ai: "AI", pc: "PC", music: "Music", photos: "Photos" };
-  var ROTATE_OPTIONS = [[0, "Off"], [10, "10 s"], [20, "20 s"], [30, "30 s"], [60, "1 min"]];
+  var SCREEN_NAMES = { hardware: "Donanım", ai: "AI", pc: "PC", music: "Müzik", photos: "Fotoğraflar" };
+  var ROTATE_OPTIONS = [[0, "Kapalı"], [10, "10 s"], [20, "20 s"], [30, "30 s"], [60, "1 dk"]];
 
   function $(id) { return document.getElementById(id); }
   function q(root, sel) { return root.querySelector(sel); }
@@ -56,16 +56,16 @@
   }
 
   function duration(seconds) {
-    if (seconds < 60) return "less than 1 min";
+    if (seconds < 60) return "1 dk'dan az";
     var h = Math.floor(seconds / 3600);
     var m = Math.floor((seconds % 3600) / 60);
     if (h >= 24) return Math.floor(h / 24) + "d " + (h % 24) + "h";
-    return h ? h + "h " + pad(m) + "m" : m + " min";
+    return h ? h + "h " + pad(m) + "m" : m + " dk";
   }
 
   function ago(seconds) {
     if (seconds < 60) return "now";
-    if (seconds < 3600) return Math.floor(seconds / 60) + " min";
+    if (seconds < 3600) return Math.floor(seconds / 60) + " dk";
     return Math.floor(seconds / 3600) + " h";
   }
 

@@ -80,3 +80,42 @@ def test_usb_cihaz_isigi_uygulanir_ve_karartmada_dokunulmaz():
     seviye["v"] = None
     b._try_light("S1")
     assert komutlar == []                                   # "Dokunma": cihaza hic dokunulmaz
+
+
+def test_eski_intel_islemci_sicakligi_cekirdeklerden_okunur(monkeypatch):
+    sys.path.insert(0, str(ekran.BIL / "panel"))
+    from collections import namedtuple
+    from sparescreen import sensors
+    T = namedtuple("T", "label current high critical")
+    temps = {"coretemp": [T("Core 0", 32.0, 80.0, 96.0), T("Core 1", 37.0, 80.0, 96.0)],
+             "acpitz": [T("", 8.3, None, None)]}
+    monkeypatch.setattr(sensors.psutil, "sensors_temperatures", lambda: temps, raising=False)
+    assert sensors.linux_cpu_temp() == 37.0 and sensors.linux_cpu_limit() == 80.0
+
+
+def test_ekran_karti_koparsa_bildirir_ve_kara_kutu_yazar(monkeypatch, tmp_path):
+    sys.path.insert(0, str(ekran.BIL / "panel"))
+    import subprocess as sp
+    from sparescreen import sensors
+    monkeypatch.setattr(sensors.Path, "home", classmethod(lambda cls: tmp_path))
+    g = sensors.NvidiaGpu()
+    g.exe = "nvidia-smi"
+    g.temp_limit = lambda t: 84
+    cevap = {"ok": True}
+
+    def run(cmd, **kw):
+        if cevap["ok"]:
+            return sp.CompletedProcess(cmd, 0, "NVIDIA GeForce GTX 1080 Ti, 97, 70, 9000, 11264, 250.5, 60, 1900, 5500\n", "")
+        return sp.CompletedProcess(cmd, 9, "", "Unable to determine the device handle for GPU0: GPU is lost")
+    monkeypatch.setattr(sensors.subprocess, "run", run)
+    assert g.read()["temp"] == 70
+    assert g.read()["power"] == 250.5
+    cevap["ok"] = False
+    k = g.read()
+    assert k["lost"] and "1080 Ti" in k["name"] and k["temp"] is None
+    dosyalar = list((tmp_path / ".sparescreen" / "gpu-kopmalari").glob("*.json"))
+    assert len(dosyalar) == 1 and '"power": 250.5' in dosyalar[0].read_text(encoding="utf-8")
+    g.read()
+    assert len(list((tmp_path / ".sparescreen" / "gpu-kopmalari").glob("*.json"))) == 1   # bir kez
+    cevap["ok"] = True
+    assert not g.read().get("lost")

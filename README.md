@@ -9,6 +9,14 @@ hangi bilgisayarda hangi parçanın çalışacağını kendisi seçer.
 | `bilesenler/monitor-linux` | Tablet = USB ile gerçek ikinci monitör + kalem | Linux |
 | `bilesenler/monitor-win-mac` | Telefon/tablet = USB ya da Wi-Fi ile ikinci monitör + dokunmatik + kalem | Windows, macOS |
 
+## Öne çıkanlar
+
+- **QR ile eşleme:** bilgisayardaki İkinci Ekran penceresinde eşleme kodu ve QR görünür; cihazın kamerasıyla okutunca kod yazmadan bağlanır. Telefon ve tablet birlikte eşli kalabilir.
+- **Ekran ışığı:** panel ayarlarında her cihaza özel sayfa parlaklığı (%60–%200) ve kabloyla bağlı cihazın gerçek ekran parlaklığı.
+- **Ekran kartı bekçisi:** NVIDIA kart sistemden koparsa (ör. "GPU has fallen off the bus") panel kırmızı uyarı ve ses verir; kopmadan önceki son ölçümler `~/.sparescreen/gpu-kopmalari/` altına kaydedilir.
+- **Eski işlemciler:** "Package" sensörü olmayan eski Intel Xeon'larda sıcaklık çekirdeklerden okunur.
+- **Türkçe arayüz.**
+
 ## Kullanım
 
 ```bash
@@ -17,6 +25,7 @@ python3 ekran.py panel              # panel; telefondan http://<bilgisayar-ip>:8
 python3 ekran.py panel --demo       # sahte veriyle dene
 python3 ekran.py kur monitor        # ikinci monitörün derleme komutu (--calistir ile derler)
 python3 ekran.py monitor            # ikinci monitörü başlat
+python3 ekran.py pencere            # bilgisayarda kod + QR penceresi
 python3 -m pytest testler           # testler
 ```
 

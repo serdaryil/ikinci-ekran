@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -54,7 +54,7 @@
 
   <main>
     <!-- Screen 1: hardware -->
-    <section class="screen" data-name="hardware" data-title="Hardware">
+    <section class="screen" data-name="hardware" data-title="Donanım">
       <div class="hw-grid">
         <div class="card hw" id="cpu">
           <!-- CPU usage over the last minutes, faint behind the card (23-history.js) -->
@@ -113,7 +113,7 @@
             </div>
             <div class="hw-info">
               <div class="big mem"></div>
-              <div class="detail">in use</div>
+              <div class="detail">kullanımda</div>
               <ul class="rows hw-rows" id="ram-rows"></ul>
             </div>
           </div>
@@ -122,7 +122,7 @@
     </section>
 
     <!-- Screen 2: AI coding tools (one card per installed tool, built by app.js) -->
-    <section class="screen" data-name="ai" data-title="AI">
+    <section class="screen" data-name="ai" data-title="Yapay zekâ">
       <div class="ai-screen">
         <div id="ai-grid" class="ai-grid"></div>
         <!-- Tools installed but not in use today: one short line each, under the cards -->
@@ -131,44 +131,44 @@
     </section>
 
     <!-- Screen 3: what is going on on the PC -->
-    <section class="screen" data-name="pc" data-title="PC">
+    <section class="screen" data-name="pc" data-title="Bilgisayar">
       <div class="pc-grid">
         <div class="card now">
           <div class="now-block" id="game-block">
-            <h2><svg class="icon"><use xlink:href="#i-game"></use></svg>GAME</h2>
+            <h2><svg class="icon"><use xlink:href="#i-game"></use></svg>OYUN</h2>
             <div id="game-name" class="now-name"></div>
             <div id="game-meta" class="detail"></div>
           </div>
           <div class="now-block" id="media-block">
-            <h2><svg class="icon"><use xlink:href="#i-music"></use></svg>NOW PLAYING</h2>
+            <h2><svg class="icon"><use xlink:href="#i-music"></use></svg>ŞİMDİ ÇALIYOR</h2>
             <div id="media-title" class="now-name small"></div>
             <div id="media-meta" class="detail"></div>
             <div class="bar media-bar"><div id="media-bar" class="bar-fill"></div></div>
           </div>
           <div class="now-block" id="focus-block">
-            <h2><svg class="icon"><use xlink:href="#i-window"></use></svg>IN FOCUS</h2>
+            <h2><svg class="icon"><use xlink:href="#i-window"></use></svg>ÖNDEKİ UYGULAMA</h2>
             <div id="focus-name" class="now-name small"></div>
             <div id="focus-meta" class="detail"></div>
           </div>
           <div class="now-block grow">
-            <h2><svg class="icon"><use xlink:href="#i-list"></use></svg>TOP APPS</h2>
+            <h2><svg class="icon"><use xlink:href="#i-list"></use></svg>EN ÇOK KULLANANLAR</h2>
             <ul id="top-list" class="rows"></ul>
           </div>
           <div id="uptime" class="detail small"></div>
         </div>
         <div class="pc-side">
           <div class="card fans">
-            <h2><svg class="icon"><use xlink:href="#i-fan"></use></svg>FANS</h2>
+            <h2><svg class="icon"><use xlink:href="#i-fan"></use></svg>FANLAR</h2>
             <ul id="fan-list" class="rows"></ul>
           </div>
           <div class="card io">
-            <h2><svg class="icon"><use xlink:href="#i-net"></use></svg>NETWORK</h2>
+            <h2><svg class="icon"><use xlink:href="#i-net"></use></svg>AĞ</h2>
             <div class="net"><span>↓ <b id="net-down">--</b></span><span>↑ <b id="net-up">--</b></span></div>
             <div class="net-chart">
               <svg class="spark net-spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="spark-area down"></path><path class="spark-line down"></path><path class="spark-line up"></path></svg>
-              <div class="net-peak"><i class="sw sw-down"></i>↓ <i class="sw sw-up"></i>↑ · peak <span id="net-peak">--</span></div>
+              <div class="net-peak"><i class="sw sw-down"></i>↓ <i class="sw sw-up"></i>↑ · en yüksek <span id="net-peak">--</span></div>
             </div>
-            <h2 class="sub-h2"><svg class="icon"><use xlink:href="#i-disk"></use></svg>DISKS</h2>
+            <h2 class="sub-h2"><svg class="icon"><use xlink:href="#i-disk"></use></svg>DİSKLER</h2>
             <ul id="disk-list" class="rows"></ul>
           </div>
         </div>
@@ -176,7 +176,7 @@
     </section>
 
     <!-- Screen 4: what's playing (skipped in the rotation while nothing plays) -->
-    <section class="screen" data-name="music" data-title="Music">
+    <section class="screen" data-name="music" data-title="Müzik">
       <div class="card music">
         <div class="music-art">
           <img id="music-art" alt="">
@@ -202,14 +202,14 @@
     <!-- Game mode: the only screen while a game runs (see settings) -->
     <!-- Screen 5: photos from a folder on the PC (skipped while there are none). Two images
          take turns, so the next one fades in over the last. -->
-    <section class="screen" data-name="photos" data-title="Photos">
+    <section class="screen" data-name="photos" data-title="Fotoğraflar">
       <div class="photo-frame">
         <img id="photo-a" class="photo" alt="">
         <img id="photo-b" class="photo" alt="">
       </div>
     </section>
 
-    <section class="screen" data-name="game" data-title="Game">
+    <section class="screen" data-name="game" data-title="Oyun">
       <div class="game-grid">
         <div class="card game-card">
           <div class="game-art"><div id="game-art-bg" class="game-art-bg"></div><img id="game-art" alt=""><svg class="icon game-placeholder"><use xlink:href="#i-game"></use></svg>
@@ -265,9 +265,9 @@
   <div id="offline" class="offline">
     <div id="offline-box" class="offline-box">
       <div id="offline-time" class="offline-time">--:--</div>
-      <div class="offline-status"><svg class="icon offline-icon icon-alert"><use xlink:href="#i-alert"></use></svg><svg class="icon offline-icon icon-moon"><use xlink:href="#i-moon"></use></svg><span id="offline-status">Disconnected from the PC</span></div>
-      <div id="offline-detail" class="offline-detail">Trying to reconnect...</div>
-      <div class="offline-hint">Is İkinci Ekran running on the PC?</div>
+      <div class="offline-status"><svg class="icon offline-icon icon-alert"><use xlink:href="#i-alert"></use></svg><svg class="icon offline-icon icon-moon"><use xlink:href="#i-moon"></use></svg><span id="offline-status">Bilgisayarla bağlantı kesildi</span></div>
+      <div id="offline-detail" class="offline-detail">Yeniden bağlanılıyor...</div>
+      <div class="offline-hint">Bilgisayarda İkinci Ekran çalışıyor mu?</div>
     </div>
   </div>
 
@@ -283,10 +283,10 @@
   <!-- Pairing: shown on devices that haven't typed the code yet. -->
   <div id="pairing" class="settings">
     <div class="settings-panel pairing-panel">
-      <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>PAIR THIS DEVICE</h2>
+      <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>BU CİHAZI EŞLE</h2>
       <p class="pair-help">Bilgisayardaki İkinci Ekran penceresinde görünen kodu yaz ya da oradaki QR kodu kamerayla okut.</p>
       <input id="pair-code" class="pair-input" type="tel" maxlength="6" placeholder="000000" autocomplete="off">
-      <button id="pair-send" class="set-close pair-send">Pair</button>
+      <button id="pair-send" class="set-close pair-send">Eşle</button>
       <p id="pair-msg" class="pair-msg"></p>
     </div>
   </div>
@@ -294,28 +294,28 @@
   <!-- Settings (gear in the top corner). Saved on the PC. -->
   <div id="settings" class="settings">
     <div class="settings-panel">
-      <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>SETTINGS</h2>
+      <h2><svg class="icon"><use xlink:href="#i-sliders"></use></svg>AYARLAR</h2>
       <div id="set-connect" class="set-connect"></div>
       <div class="set-row"><span class="set-label">Ekran ışığı<small>bu cihazda sayfa</small></span>
         <div class="chips light-row"><input id="set-light" type="range" min="60" max="200" step="10"><span id="set-light-val" class="light-val"></span></div></div>
       <div class="set-row"><span class="set-label">Cihaz ışığı (USB)<small>kabloyla bağlı cihazın gerçek parlaklığı</small></span><div id="set-usb-light" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Theme</span><div id="set-theme" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Screens</span><div id="set-screens" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Switch screens</span><div id="set-rotate" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Each photo</span><div id="set-photo-seconds" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Claude alerts</span><div id="set-notify" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Alert sound</span><div id="set-sound" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Check Claude limits</span><div id="set-claude-limits" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Heat alerts</span><div id="set-heat-alerts" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Game mode</span><div id="set-game-mode" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Burn-in protection</span><div id="set-burn-in" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Night mode</span><div id="set-night-mode" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Night hours</span><div id="set-night-hours" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Phone screen (USB)<small>PC locked or night</small></span><div id="set-usb-screen" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Fan names</span><div id="set-fans" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Fan on CPU card</span><div id="set-cpu-fan" class="chips"></div></div>
-      <div class="set-row"><span class="set-label">Check for updates<small id="set-update-note"></small></span><div id="set-update-check" class="chips"></div></div>
-      <button id="set-close" class="set-close">Close</button>
+      <div class="set-row"><span class="set-label">Tema</span><div id="set-theme" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Ekranlar</span><div id="set-screens" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Ekran değiştir</span><div id="set-rotate" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Her fotoğraf</span><div id="set-photo-seconds" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Claude uyarıları</span><div id="set-notify" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Uyarı sesi</span><div id="set-sound" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Claude limitlerini kontrol et</span><div id="set-claude-limits" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Sıcaklık uyarıları</span><div id="set-heat-alerts" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Oyun modu</span><div id="set-game-mode" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Ekran izi koruması</span><div id="set-burn-in" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Gece modu</span><div id="set-night-mode" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Gece saatleri</span><div id="set-night-hours" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Cihaz ekranı (USB)<small>bilgisayar kilitli ya da gece</small></span><div id="set-usb-screen" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Fan adları</span><div id="set-fans" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">İşlemci kartındaki fan</span><div id="set-cpu-fan" class="chips"></div></div>
+      <div class="set-row"><span class="set-label">Güncellemeleri kontrol et<small id="set-update-note"></small></span><div id="set-update-check" class="chips"></div></div>
+      <button id="set-close" class="set-close">Kapat</button>
     </div>
   </div>
 

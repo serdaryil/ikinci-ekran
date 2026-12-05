@@ -21,14 +21,14 @@
     var since = lastData || pageStart;
     var wasOn = offlineOn;
     offlineOn = !pairingOpen && (pcAsleep || Date.now() - since > OFFLINE_AFTER);
-    $("offline").className = "offline" + (offlineOn ? " on" : "") + (offlineOn && pcAsleep ? " asleep" : "");
+    $("offline").className = "offline" + (offlineOn ? " on" : "") + (offlineOn && pcAsleep ? " uykuda" : "");
     if (!offlineOn) return;
     $("offline-time").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
     var last = new Date(lastData);
     var at = pad(last.getHours()) + ":" + pad(last.getMinutes());
-    $("offline-status").textContent = pcAsleep ? "The PC is asleep" : "Disconnected from the PC";
-    if (pcAsleep) $("offline-detail").textContent = "Since " + at + " · the dashboard comes back when it wakes up";
-    else $("offline-detail").textContent = lastData ? "No data since " + at + " · trying again..." : "Waiting for the PC...";
+    $("offline-status").textContent = pcAsleep ? "Bilgisayar uykuda" : "Bilgisayarla bağlantı kesildi";
+    if (pcAsleep) $("offline-detail").textContent = "Şu saatten beri: " + at + " · uyanınca panel geri gelir";
+    else $("offline-detail").textContent = lastData ? "Şu saatten beri veri yok: " + at + " · yeniden deneniyor..." : "Bilgisayar bekleniyor...";
     if (!wasOn || now.getSeconds() === 0) moveOfflineBox();
   }
 

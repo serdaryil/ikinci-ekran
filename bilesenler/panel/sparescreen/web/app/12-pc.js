@@ -5,10 +5,10 @@
       var game = act.game;
       // With game mode on the game has its own screen, so the block would only repeat it.
       $("game-block").style.display = cfg.game_mode ? "none" : "";
-      $("game-name").textContent = game ? game.name : "No game running";
-      $("game-name").className = "now-name" + (game ? "" : " none");
+      $("game-name").textContent = game ? game.name : "Oyun çalışmıyor";
+      $("game-name").className = "now-name" + (game ? "" : " yok");
       $("game-meta").textContent = game
-        ? "running for " + duration(now - game.since) + " · CPU " + Math.round(game.cpu) + "% · " + size(game.mem)
+        ? "çalışma süresi: " + duration(now - game.since) + " · CPU " + Math.round(game.cpu) + "% · " + size(game.mem)
         : "";
       var focus = act.focus;
       // While playing, the app in focus is usually the game itself: skip the repeat to make room.
@@ -31,21 +31,21 @@
       }
       // No % on the motherboard: the bar is the speed relative to 3000 rpm.
       return row(fanName(f.name), Math.round(f.rpm) + " rpm", f.percent !== null ? f.percent : f.rpm / 30);
-    }), "no sensors (open LibreHardwareMonitor)");
+    }), "sensör yok");
 
     if (sys.net) {
       $("net-down").textContent = rate(sys.net.down);
       $("net-up").textContent = rate(sys.net.up);
     }
-    $("uptime").textContent = sys.uptime ? "PC up for " + duration(sys.uptime) : "";
+    $("uptime").textContent = sys.uptime ? "Açık kalma süresi: " + duration(sys.uptime) : "";
 
     var drives = sys.drives || [];
     var temps = drives.filter(function (d) { return d.temp !== null; })
       .map(function (d) { return Math.round(d.temp) + "°"; }).join(" · ");
     var rows = (sys.disks || []).map(function (d) {
       var color = d.percent >= 95 ? "var(--hot)" : d.percent >= 85 ? "var(--warn)" : "var(--accent)";
-      return row(d.name, size(d.free) + " free", d.percent, color);
+      return row(d.name, size(d.free) + " boş", d.percent, color);
     });
-    if (temps) rows.push(row("Temp.", temps));
+    if (temps) rows.push(row("Sıcaklık", temps));
     fillList($("disk-list"), rows, "--");
   }

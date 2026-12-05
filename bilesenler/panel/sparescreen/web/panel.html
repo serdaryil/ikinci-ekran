@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,7 +15,7 @@
       <div class="app">İkinci Ekran <span id="version" class="muted"></span></div>
       <div id="running" class="muted small">Starting...</div>
     </div>
-    <button id="open-dashboard" class="btn">Open dashboard</button>
+    <button id="open-dashboard" class="btn">Paneli aç</button>
   </header>
 
   <!-- A newer version: what it is and the button that installs it (or how to get it). -->
@@ -30,10 +30,10 @@
 
   <!-- One section at a time; a dot on a tab when something there needs attention. -->
   <nav class="tabs">
-    <button class="tab" data-tab="phone">Phone<span id="dot-phone" class="tab-dot"></span></button>
-    <button class="tab" data-tab="games">Games<span id="dot-games" class="tab-dot"></span></button>
-    <button class="tab" data-tab="display">Display<span id="dot-display" class="tab-dot"></span></button>
-    <button class="tab" data-tab="status">Status<span id="dot-status" class="tab-dot"></span></button>
+    <button class="tab" data-tab="phone">Cihaz<span id="dot-phone" class="tab-dot"></span></button>
+    <button class="tab" data-tab="games">Oyunlar<span id="dot-games" class="tab-dot"></span></button>
+    <button class="tab" data-tab="display">Ekran<span id="dot-display" class="tab-dot"></span></button>
+    <button class="tab" data-tab="status">Durum<span id="dot-status" class="tab-dot"></span></button>
   </nav>
 
   <div id="message" class="message"></div>
@@ -41,7 +41,7 @@
   <main>
     <div class="page" data-page="phone">
       <section class="card" id="waiting-card">
-        <h2>New device wants to connect</h2>
+        <h2>Yeni cihaz bağlanmak istiyor</h2>
         <p><b id="waiting-name"></b> <span id="waiting-address" class="muted"></span></p>
         <p>Bu kodu o cihaza yaz ya da aşağıdaki QR kodu kamerasıyla okut:</p>
         <div id="waiting-code" class="code big"></div>
@@ -49,10 +49,10 @@
       </section>
 
       <section class="card">
-        <h2>Connect a phone</h2>
+        <h2>Cihaz bağla</h2>
         <div class="connect">
           <div class="connect-item">
-            <div class="label">Wi-Fi: open on the phone</div>
+            <div class="label">Wi-Fi: cihazda bu adresi aç</div>
             <div id="phone-url" class="url">--</div>
             <div id="names" class="names small muted"></div>
           </div>
@@ -70,7 +70,7 @@
       </section>
 
       <section class="card">
-        <h2>Devices</h2>
+        <h2>Cihazlar</h2>
         <ul id="devices" class="rows"></ul>
       </section>
     </div>
@@ -125,9 +125,9 @@
   <footer class="foot">
     <span>
       <label class="switch"><input type="checkbox" id="autostart"> <span id="autostart-label">Start with Windows</span></label>
-      <label class="switch"><input type="checkbox" id="update-auto"> Check for updates</label>
+      <label class="switch"><input type="checkbox" id="update-auto"> Güncellemeleri kontrol et</label>
     </span>
-    <span class="muted small">Closing this window keeps İkinci Ekran running (tray icon).</span>
+    <span class="muted small">Bu pencereyi kapatmak İkinci Ekran'ı durdurmaz.</span>
   </footer>
 
   <script src="qrcode.js"></script>

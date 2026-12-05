@@ -131,7 +131,7 @@ class Panel:
             "update": self.updater.state() if self.updater else None,
             "display": self.display(),
             "autostart": bool(autostart.status()),
-            "autostart_label": "Start with Windows" if sys.platform == "win32" else "Start when I log in",
+            "autostart_label": "Windows ile başlat" if sys.platform == "win32" else "Oturum açınca başlat",
             "message": message,
         }
 

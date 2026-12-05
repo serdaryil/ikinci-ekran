@@ -45,7 +45,7 @@
   function renderMusic(media) {
     if (!media || !media.playing || !media.title) return;
     var card = $("music-art").parentNode.parentNode;
-    card.className = "card music" + (media.status === "paused" ? " paused" : "");
+    card.className = "card music" + (media.status === "paused" ? " duraklatıldı" : "");
     setImage($("music-art"), $("music-art").parentNode, "has-art", media.art);
     setImage($("music-app-icon"), $("music-app-icon").parentNode, "has-icon", media.app_icon);
     $("music-app").textContent = media.app || "";

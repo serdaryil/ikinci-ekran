@@ -19,6 +19,7 @@ import json
 import os
 import re
 import shutil
+from pathlib import Path
 import subprocess
 import sys
 import time
@@ -66,6 +67,9 @@ class NvidiaGpu:
         self.exe = shutil.which("nvidia-smi")
         self._limit: Optional[int] = None
         self._limit_at: float = 0
+        self._history: list[Json] = []          # ikinci-ekran: kara kutu icin son olcumler
+        self._last_name: Optional[str] = None   # bir kez gorulen kart
+        self._lost_at: Optional[float] = None
 
     def temp_limit(self, temp: float) -> Optional[int]:
         """Where the card starts to slow down to cool itself (°C), from the card. Newer
@@ -85,14 +89,48 @@ class NvidiaGpu:
     def read(self) -> Optional[Json]:
         if not self.exe:
             return None
-        result = subprocess.run(
-            [self.exe, f"--query-gpu={self.QUERY}", "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=5, creationflags=_NO_WINDOW,
-        )
-        if result.returncode != 0 or not result.stdout.strip():
+        try:
+            result = subprocess.run(
+                [self.exe, f"--query-gpu={self.QUERY}", "--format=csv,noheader,nounits"],
+                capture_output=True, text=True, timeout=5, creationflags=_NO_WINDOW,
+            )
+            ok = result.returncode == 0 and bool(result.stdout.strip())
+        except (OSError, subprocess.SubprocessError):
+            ok = False
+        if not ok:
+            return self._lost()
+        reading = self._parse(result.stdout)
+        self._history.append({"t": time.time(), **{k: reading.get(k) for k in ("percent", "temp", "power", "clock")}})
+        del self._history[:-150]           # son ~2,5 dakika (saniyede bir okuma)
+        self._last_name, self._lost_at = reading["name"], None
+        return reading
+
+    def _lost(self) -> Optional[Json]:
+        """ikinci-ekran: daha once okunan kart artik cevap vermiyor (ornek: Xid 79, karti veri yolundan dustu).
+        Kopma ani ve oncesindeki son olcumler bir kez dosyaya yazilir (kara kutu)."""
+        if not self._last_name:
             return None
+        if self._lost_at is None:
+            self._lost_at = time.time()
+            self._black_box()
+        return {"name": self._last_name, "lost": True, "lost_at": self._lost_at, "percent": None, "temp": None,
+                "temp_limit": None, "mem_used": None, "mem_total": None, "power": None, "fan": None, "clock": None,
+                "mem_clock": None}
+
+    def _black_box(self) -> None:
+        folder = Path.home() / ".sparescreen" / "gpu-kopmalari"
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(self._lost_at))
+            (folder / f"{stamp}.json").write_text(json.dumps(
+                {"kart": self._last_name, "kopma": stamp, "son_olcumler": self._history}, ensure_ascii=False, indent=1),
+                encoding="utf-8")
+        except OSError:
+            pass
+
+    def _parse(self, stdout: str) -> Json:
         # First card only, for now.
-        fields = [p.strip() for p in result.stdout.splitlines()[0].split(",")]
+        fields = [p.strip() for p in stdout.splitlines()[0].split(",")]
         name, util, raw_temp, raw_used, raw_total, power, fan, clock, mem_clock = fields
         used, total = _number(raw_used), _number(raw_total)
         temp = _number(raw_temp)
@@ -307,7 +345,10 @@ def linux_cpu_sensor() -> Optional[shwtemp]:
         for sensor in temps.get(chip, []):
             if sensor.label in labels:
                 return sensor
-    return None
+    # ikinci-ekran: eski Intel islemcilerde (Xeon 5600 vb.) "Package id" yok, yalniz "Core N" var;
+    # birden cok islemcide her biri ayri coretemp: en sicak cekirdek gosterilir.
+    cores = [x for x in temps.get("coretemp", []) if x.label.startswith(("Core", "Physical id"))]
+    return max(cores, key=lambda x: x.current) if cores else None
 
 
 def linux_cpu_temp() -> Optional[float]:
