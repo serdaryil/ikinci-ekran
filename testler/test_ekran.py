@@ -59,3 +59,24 @@ def test_esleme_kodu_dosyaya_yazilir(tmp_path, monkeypatch):
     eski = p.code
     p._rotate()
     assert p.code in f.read_text(encoding="utf-8") and (p.code != eski or len(p.code) == 6)
+
+
+def test_usb_cihaz_isigi_uygulanir_ve_karartmada_dokunulmaz():
+    sys.path.insert(0, str(ekran.BIL / "panel"))
+    from sparescreen.config import clean
+    from sparescreen.usb import UsbBridge
+    assert clean({"usb_brightness": 70}) == {"usb_brightness": 70}
+    assert clean({"usb_brightness": None}) == {"usb_brightness": None}
+    assert clean({"usb_brightness": 500}) == {} and clean({"usb_brightness": True}) == {}
+    seviye = {"v": 70}
+    b = UsbBridge("adb", 8770, brightness=lambda: seviye["v"])
+    komutlar = []
+    b._run = lambda *a: komutlar.append(a) or ""
+    b._try_light("S1")
+    assert ("-s", "S1", "shell", "settings", "put", "system", "screen_brightness", "178") in komutlar
+    komutlar.clear()
+    b._try_light("S1")
+    assert komutlar == []                                   # ayni deger tekrar gonderilmez
+    seviye["v"] = None
+    b._try_light("S1")
+    assert komutlar == []                                   # "Dokunma": cihaza hic dokunulmaz

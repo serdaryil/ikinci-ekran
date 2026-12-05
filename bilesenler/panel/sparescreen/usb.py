@@ -94,13 +94,16 @@ class UsbBridge:
     BATTERY_EVERY = 30  # seconds between battery readings
 
     def __init__(self, adb: str, port: int, open_page: bool = True, stay_awake: bool = False,
-                 poll_interval: float = 3, screen: Callable[[], str | None] | None = None) -> None:
+                 poll_interval: float = 3, screen: Callable[[], str | None] | None = None,
+                 brightness: Callable[[], int | None] | None = None) -> None:
         self.adb = adb
         self.port = port
         self.open_page = open_page
         self.stay_awake = stay_awake
         self.poll_interval = poll_interval
         self.screen = screen  # callable: "dim", "off" or None (see screen.py)
+        self.brightness = brightness  # ikinci-ekran: callable -> % ya da None (dokunma)
+        self._lit: dict[str, int] = {}  # serial -> son uygulanan isik (%)
         self._rested: dict[str, Json] = {}  # serial -> how its screen was rested, and what to put back
         self._screen_lock = threading.Lock()  # the PC going to sleep rests screens from another thread
         self._ready: set[str] = set()       # phones already set up on this connection
@@ -162,11 +165,29 @@ class UsbBridge:
         for serial in list(self._rested):
             if serial not in connected:
                 del self._rested[serial]
+        for serial in list(self._lit):
+            if serial not in connected:
+                del self._lit[serial]
 
         wanted = self.screen() if self.screen else None
         for serial in connected:
             self._read_battery(serial, devices[serial][1])
             self._try_rest_screen(serial, wanted)
+            if serial not in self._rested:
+                self._try_light(serial)
+
+    def _try_light(self, serial: str) -> None:
+        """ikinci-ekran: ayarlardaki 'Ekran isigi (USB)' degerini cihazin gercek parlakligina uygular."""
+        level = self.brightness() if self.brightness else None
+        if level is None or self._lit.get(serial) == level:
+            return
+        try:
+            self._run("-s", serial, "shell", "settings", "put", "system", "screen_brightness_mode", "0")
+            self._run("-s", serial, "shell", "settings", "put", "system", "screen_brightness",
+                      str(max(1, round(level * 255 / 100))))
+            self._lit[serial] = level
+        except (RuntimeError, OSError, subprocess.SubprocessError):
+            pass  # tried again on the next round
 
     def rest_screens(self) -> None:
         """Applies the screen rule now instead of at the next round (the PC is about to sleep)."""
@@ -190,6 +211,7 @@ class UsbBridge:
         if rested:
             self._wake(serial, rested)
             del self._rested[serial]
+            self._lit.pop(serial, None)
         if wanted == "dim":
             # Remember the user's brightness (and auto-brightness) to put them back later.
             saved = {name: self._run("-s", serial, "shell", "settings", "get", "system", name).strip()

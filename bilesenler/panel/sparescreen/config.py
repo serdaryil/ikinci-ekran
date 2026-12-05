@@ -35,6 +35,7 @@ DEFAULTS: Json = {
     "game_mode": True,  # while a game runs, show only the game screen
     "heat_alerts": True,  # alert when the CPU, GPU or a drive stays near its limit
     "usb_screen": "keep",  # phone on USB while the PC is locked or at night: keep, dim or off
+    "usb_brightness": None,  # ikinci-ekran: USB'deki cihazin gercek ekran isigi, % (None = cihaza dokunma)
     "night_mode": "off",
     "night_hours": "23-7",
     "update_check": False,  # ikinci-ekran: dis depoya sormaz; ask GitHub now and then for a newer release (see update.py)
@@ -83,6 +84,12 @@ def clean(data: object) -> Json:
         out["night_mode"] = data["night_mode"]
     if data.get("usb_screen") in USB_SCREEN:
         out["usb_screen"] = data["usb_screen"]
+    if "usb_brightness" in data:
+        b = data["usb_brightness"]
+        if b is None:
+            out["usb_brightness"] = None
+        elif isinstance(b, (int, float)) and not isinstance(b, bool) and 5 <= b <= 100:
+            out["usb_brightness"] = int(b)
     if data.get("photo_seconds") in PHOTO_SECONDS:
         out["photo_seconds"] = data["photo_seconds"]
     if data.get("night_hours") in NIGHT_HOURS:

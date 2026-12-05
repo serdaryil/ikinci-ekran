@@ -4,7 +4,7 @@
               photo_seconds: 10, banner: "",
               game_mode: true, heat_alerts: true, usb_screen: "keep",
               fan_names: {}, cpu_fan: null, claude_limits: false,
-              burn_in: true, night_mode: "off", night_hours: "23-7" };
+              burn_in: true, night_mode: "off", night_hours: "23-7", usb_brightness: null };
   var fanKeys = [];  // original fan names from the last reading ("Fan 1", "GPU"...)
 
   function fanName(key) { return (cfg.fan_names && cfg.fan_names[key]) || key; }
@@ -35,3 +35,16 @@
     xhr.setRequestHeader("Content-Type", "application/json");
     xhr.send(JSON.stringify(changes));
   }
+
+  // ikinci-ekran: sayfanin isigi bu cihaza ozel (tarayicida saklanir), %60-%200
+  function readLight() {
+    try { var v = Number(localStorage.getItem("ie_isik")); return v >= 60 && v <= 200 ? v : 100; } catch (e) { return 100; }
+  }
+  function applyLight(v) {
+    document.documentElement.style.filter = v === 100 ? "" : "brightness(" + (v / 100) + ")";
+  }
+  function saveLight(v) {
+    try { localStorage.setItem("ie_isik", String(v)); } catch (e) { /* tarayici izin vermezse yalniz bu oturum */ }
+    applyLight(v);
+  }
+  applyLight(readLight());

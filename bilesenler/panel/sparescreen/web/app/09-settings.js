@@ -83,6 +83,14 @@
     $("set-update-note").textContent = !updateInfo ? "" : updateInfo.latest
       ? updateInfo.latest + " is out: update from the PC window"
       : "you have " + updateInfo.version;
+    var light = $("set-light");
+    if (document.activeElement !== light) light.value = readLight();
+    $("set-light-val").textContent = "%" + light.value;
+    light.oninput = function () { $("set-light-val").textContent = "%" + light.value; saveLight(Number(light.value)); };
+    fillChips("set-usb-light", [[null, "Dokunma"], [30, "%30"], [50, "%50"], [70, "%70"], [85, "%85"], [100, "%100"]].map(function (opt) {
+      return chip(opt[1], (cfg.usb_brightness == null ? null : cfg.usb_brightness) === opt[0],
+                  function () { saveConfig({ usb_brightness: opt[0] }); });
+    }));
     fillChips("set-usb-screen", [["keep", "Keep"], ["dim", "Dim"], ["off", "Off"]].map(function (opt) {
       return chip(opt[1], cfg.usb_screen === opt[0], function () { saveConfig({ usb_screen: opt[0] }); });
     }));

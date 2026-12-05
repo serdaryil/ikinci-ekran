@@ -203,7 +203,8 @@ def main() -> Optional[int]:
         open_page = not args.no_open and not dev.is_restart()
         # The PC going to sleep counts as locked: a USB phone's screen rests too.
         bridge = UsbBridge(adb, args.port, open_page=open_page, stay_awake=args.stay_awake,
-                           screen=lambda: screen.wanted(config, locked=True if power.asleep() else None))
+                           screen=lambda: screen.wanted(config, locked=True if power.asleep() else None),
+                           brightness=lambda: config.read().get("usb_brightness"))
     if args.demo:
         sources: list[Source] = demo_sources() + [config]
     else:

@@ -571,3 +571,8 @@ html[data-theme="light"] .toast { box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ikinci-ekran: ekran isigi */
+.light-row { align-items: center; }
+#set-light { flex: 1; min-width: 140px; accent-color: var(--accent, #3ddc84); }
+.light-val { width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
