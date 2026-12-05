@@ -150,6 +150,17 @@ class Pairing:
     def _rotate(self) -> None:
         self.code = self._new_code()
         print(f"Pairing code for new devices is now {self.code}", flush=True)
+        self.write_code_file()
+
+    def write_code_file(self) -> None:
+        """ikinci-ekran: the current code also goes to a file the owner can open (IKINCI_EKRAN_KOD_DOSYASI)."""
+        target = os.environ.get("IKINCI_EKRAN_KOD_DOSYASI")
+        if not target:
+            return
+        try:
+            Path(target).write_text(f"Eşleme kodu: {self.code}\n(her eşleşmeden sonra değişir)\n", encoding="utf-8")
+        except OSError:
+            pass
 
     def handoff(self, digest: str) -> str:
         """A one-time code that moves a paired device to another address of this PC (the

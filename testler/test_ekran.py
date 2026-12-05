@@ -46,3 +46,16 @@ def test_panel_secenekleri_panele_gecer(monkeypatch):
     monkeypatch.setattr(ekran, "BIL", ekran.KOK)  # var olan bir klasor
     assert ekran.main(["panel", "--demo", "--host", "127.0.0.1"]) == 0
     assert gelen["cmd"][-3:] == ["--demo", "--host", "127.0.0.1"]
+
+
+def test_esleme_kodu_dosyaya_yazilir(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ekran.BIL / "panel"))
+    from sparescreen.pairing import Pairing
+    f = tmp_path / "kod.txt"
+    monkeypatch.setenv("IKINCI_EKRAN_KOD_DOSYASI", str(f))
+    p = Pairing(tmp_path / "devices.json", single=False)
+    p.write_code_file()
+    assert p.code in f.read_text(encoding="utf-8")
+    eski = p.code
+    p._rotate()
+    assert p.code in f.read_text(encoding="utf-8") and (p.code != eski or len(p.code) == 6)

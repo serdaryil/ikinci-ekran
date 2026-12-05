@@ -215,7 +215,8 @@ def main() -> Optional[int]:
     if args.no_pairing:
         pairing = None
     else:
-        pairing = Pairing(demo_dir / "devices.json") if args.demo else Pairing()
+        pairing = Pairing(demo_dir / "devices.json") if args.demo else Pairing(single=False)  # ikinci-ekran: telefon + tablet birlikte
+        pairing.write_code_file()
     if pairing and args.reset_pairing:
         pairing.reset()
     phone_url = f"http://{lan_ip()}:{args.port}" if args.host in ("0.0.0.0", "::") else None
