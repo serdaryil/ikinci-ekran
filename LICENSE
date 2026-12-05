@@ -1,9 +1,9 @@
 MIT License
 
-Copyright (c) 2026 Serdar (serdaryil)
+Copyright (c) 2026 Serdar (serdaryil) — ikinci-ekran ve bilesenlerdeki tum degisiklikler
 
-Bu lisans yalniz bu deponun kendi dosyalari (ekran.py, araclar/, testler/, belgeler) icindir.
-bilesenler/ altindaki her proje kendi LICENSE dosyasiyla (MIT) ve kendi telif sahibine aittir; bkz. NOTICE.md.
+Bu depo uc MIT lisansli projeden turetilmistir. MIT lisansinin tek sarti olarak, ozgun
+telif ve izin metinleri her bilesenin kendi LICENSE dosyasinda ve NOTICE.md'de korunur.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

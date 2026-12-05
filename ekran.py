@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""ikinci-ekran -- telefonu/tableti ikinci ekran ya da canli panel yapan uc acik kaynak projenin tek giris noktasi.
+"""ikinci-ekran -- telefonu/tableti ikinci ekran ya da canli panel yapan sistemin tek giris noktasi.
 
     python3 ekran.py durum              # bu bilgisayarda hangi bilesen calisir, ne eksik
-    python3 ekran.py panel [--demo]     # SpareScreen: telefonda tarayicidan canli PC paneli (her isletim sistemi)
-    python3 ekran.py monitor            # ikinci monitor: Linux -> UScreen, Windows/macOS -> Use That Screen
+    python3 ekran.py panel [--demo]     # panel: telefonda tarayicidan canli PC paneli (her isletim sistemi)
+    python3 ekran.py monitor            # ikinci monitor: Linux -> monitor-linux, Windows/macOS -> monitor-win-mac
     python3 ekran.py kur monitor        # ikinci monitor bileseninin derleme komutlari (once goster, --calistir ile yap)
 
-Bilesenler bilesenler/ altinda (araclar/birlestir.py ile gelir). Sadece standart kutuphane kullanir."""
+Bilesenler bilesenler/ altinda: panel, monitor-linux, monitor-win-mac. Sadece standart kutuphane kullanir."""
 from __future__ import annotations
 
 import argparse
@@ -20,7 +20,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parent
 BIL = KOK / "bilesenler"
-PANEL_PORT = 8770          # SpareScreen varsayilani 8765; YETER/Jarvis ayni portu kullaniyor, cakismasin
+PANEL_PORT = 8770          # panelin kendi varsayilani 8765; YETER/Jarvis ayni portu kullaniyor, cakismasin
 
 
 def isletim() -> str:
@@ -29,7 +29,7 @@ def isletim() -> str:
 
 
 def monitor_bileseni(os_: str | None = None) -> str | None:
-    return {"linux": "uscreen", "windows": "usethatscreen", "macos": "usethatscreen"}.get(os_ or isletim())
+    return {"linux": "monitor-linux", "windows": "monitor-win-mac", "macos": "monitor-win-mac"}.get(os_ or isletim())
 
 
 def _var(komut: str) -> bool:
@@ -50,20 +50,20 @@ def durum(os_: str | None = None) -> dict:
     b = {}
     for ad, k in kayit.items():
         b[ad] = {"var": (BIL / ad).is_dir(), "commit": k["commit"], "ne": k["ne"],
-                 "bu_bilgisayarda": ad == "sparescreen" or ad == mon}
+                 "bu_bilgisayarda": ad == "panel" or ad == mon}
     eksik = []
     if not araclar["adb"]:
         eksik.append("adb yok: telefon/tablet USB ile baglanamaz (Wi-Fi ile panel yine calisir)")
     if mon and not araclar["cargo"]:
         eksik.append(f"cargo (Rust) yok: ikinci monitor ({mon}) derlenemez")
     if os_ == "linux" and not araclar.get("evdi (cekirdek modulu)"):
-        eksik.append("EVDI cekirdek modulu yok: UScreen sanal monitor acamaz (paket: evdi-dkms)")
-    return {"isletim": os_, "ikinci_monitor": mon, "panel": "sparescreen", "panel_port": PANEL_PORT,
+        eksik.append("EVDI cekirdek modulu yok: ikinci monitor sanal ekran acamaz (paket: evdi-dkms)")
+    return {"isletim": os_, "ikinci_monitor": mon, "panel": "panel", "panel_port": PANEL_PORT,
             "araclar": araclar, "bilesenler": b, "eksik": eksik}
 
 
 def panel_komutu(ek: list[str]) -> tuple[list[str], dict]:
-    env = dict(os.environ, PYTHONPATH=str(BIL / "sparescreen") + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    env = dict(os.environ, PYTHONPATH=str(BIL / "panel") + os.pathsep + os.environ.get("PYTHONPATH", ""))
     if not any(a.startswith("--port") for a in ek):
         ek = ["--port", str(PANEL_PORT), *ek]
     return [sys.executable, "-m", "sparescreen", *ek], env
@@ -71,23 +71,23 @@ def panel_komutu(ek: list[str]) -> tuple[list[str], dict]:
 
 def kur_komutlari(os_: str | None = None) -> list[list[str]]:
     mon = monitor_bileseni(os_)
-    if mon == "uscreen":
-        return [["make", "-C", str(BIL / "uscreen"), "build"]]
-    if mon == "usethatscreen":
+    if mon == "monitor-linux":
+        return [["make", "-C", str(BIL / "monitor-linux"), "build"]]
+    if mon == "monitor-win-mac":
         if (os_ or isletim()) == "windows":
-            return [["cargo", "build", "--release", "--manifest-path", str(BIL / "usethatscreen" / "windows" / "Cargo.toml")]]
-        return [["swift", "build", "-c", "release", "--package-path", str(BIL / "usethatscreen" / "macos")]]
+            return [["cargo", "build", "--release", "--manifest-path", str(BIL / "monitor-win-mac" / "windows" / "Cargo.toml")]]
+        return [["swift", "build", "-c", "release", "--package-path", str(BIL / "monitor-win-mac" / "macos")]]
     return []
 
 
 def monitor_komutu(os_: str | None = None) -> list[str] | None:
     mon = monitor_bileseni(os_)
-    if mon == "uscreen":
-        ikili = BIL / "uscreen" / "target" / "release" / "uscreen"
+    if mon == "monitor-linux":
+        ikili = BIL / "monitor-linux" / "target" / "release" / "uscreen"
         return [str(ikili), "start"] if ikili.exists() else None
-    if mon == "usethatscreen" and (os_ or isletim()) == "windows":
+    if mon == "monitor-win-mac" and (os_ or isletim()) == "windows":
         for ad in ("usethatscreen.exe", "use-that-screen.exe", "host.exe"):
-            ikili = BIL / "usethatscreen" / "windows" / "target" / "release" / ad
+            ikili = BIL / "monitor-win-mac" / "windows" / "target" / "release" / ad
             if ikili.exists():
                 return [str(ikili)]
     return None
@@ -98,13 +98,13 @@ def main(argv: list[str] | None = None) -> int:
     alt = ap.add_subparsers(dest="komut", required=True)
     alt.add_parser("durum")
     p = alt.add_parser("panel")
-    p.add_argument("ek", nargs=argparse.REMAINDER, help="SpareScreen secenekleri (ornek: --demo --no-usb)")
+    p.add_argument("ek", nargs=argparse.REMAINDER, help="panel secenekleri (ornek: --demo --no-usb)")
     alt.add_parser("monitor")
     k = alt.add_parser("kur")
     k.add_argument("ne", choices=["monitor"])
     k.add_argument("--calistir", action="store_true")
     argv = sys.argv[1:] if argv is None else argv
-    if argv[:1] == ["panel"]:                     # secenekler oldugu gibi SpareScreen'e gider (--demo, --host ...)
+    if argv[:1] == ["panel"]:                     # secenekler oldugu gibi panele gider (--demo, --host ...)
         a = argparse.Namespace(komut="panel", ek=argv[1:])
     else:
         a = ap.parse_args(argv)

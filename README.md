@@ -1,34 +1,26 @@
-# ikinci-ekran
+# İkinci Ekran
 
-Telefonu ya da tableti **ikinci ekran** veya **canlı PC paneli** yapan üç açık kaynak projeyi tek yerde toplayan deneme yapısı.
-Tek giriş noktası `ekran.py`; hangi bilgisayarda hangi bileşenin çalışacağını kendisi seçer.
+Telefonu ya da tableti **bilgisayarın canlı paneli** veya **ikinci monitörü** yapan sistem. Tek giriş noktası `ekran.py`;
+hangi bilgisayarda hangi parçanın çalışacağını kendisi seçer.
 
-| Ne istiyorsun | Linux | Windows | macOS | Bileşen |
-|---|---|---|---|---|
-| Telefonda canlı panel (CPU/GPU/RAM, müzik, foto, yapay zekâ kullanımı) | ✓ | ✓ | ✓ | SpareScreen |
-| Tablet = gerçek ikinci monitör + kalem (USB) | ✓ | | | UScreen |
-| Telefon/tablet = ikinci monitör + dokunmatik + kalem (USB / Wi-Fi) | | ✓ | ✓ | Use That Screen |
+| Parça | Ne yapar | Nerede çalışır |
+|---|---|---|
+| `bilesenler/panel` | Telefonda tarayıcıdan canlı panel: işlemci, ekran kartı, bellek, disk, ağ, müzik, fotoğraf | Linux, Windows, macOS |
+| `bilesenler/monitor-linux` | Tablet = USB ile gerçek ikinci monitör + kalem | Linux |
+| `bilesenler/monitor-win-mac` | Telefon/tablet = USB ya da Wi-Fi ile ikinci monitör + dokunmatik + kalem | Windows, macOS |
 
 ## Kullanım
 
 ```bash
-python3 araclar/birlestir.py        # bileşenleri bilesenler/ altına getirir (kaynaklar.json'daki sürümler)
-python3 ekran.py durum              # bu bilgisayarda ne çalışır, ne eksik (adb, Rust, EVDI...)
-python3 ekran.py panel --demo       # paneli sahte veriyle dene; telefondan http://<bilgisayar-ip>:8770 aç
-python3 ekran.py panel              # gerçek veriyle panel
+python3 ekran.py durum              # bu bilgisayarda ne çalışır, ne eksik
+python3 ekran.py panel              # panel; telefondan http://<bilgisayar-ip>:8770 aç, eşleme kodunu gir
+python3 ekran.py panel --demo       # sahte veriyle dene
 python3 ekran.py kur monitor        # ikinci monitörün derleme komutu (--calistir ile derler)
 python3 ekran.py monitor            # ikinci monitörü başlat
-python3 -m pytest testler           # bu deponun testleri
+python3 -m pytest testler           # testler
 ```
 
-Panel portu **8770** (SpareScreen'in varsayılanı 8765, YETER/Jarvis ile çakışıyor). `--port` ile değişir.
-Telefon tarafı: SpareScreen için tarayıcı yeterli; ikinci monitör için ilgili projenin Android uygulaması kurulur
-(`bilesenler/uscreen/android`, `bilesenler/usethatscreen/android`).
+Panel portu **8770**. Telefondan açılmıyorsa bilgisayarın güvenlik duvarında bu porta ev ağından izin verilmelidir
+(Linux/ufw: `sudo ufw allow from 192.168.1.0/24 to any port 8770 proto tcp`).
 
-## Güncelleme
-
-`python3 araclar/birlestir.py --guncel` üç projenin en yeni halini alır ve `kaynaklar.json`'u günceller.
-
-## Lisans
-
-Bu deponun kendi dosyaları MIT. Bileşenler kendi MIT lisanslarıyla ve kendi sahiplerine ait; bkz. `NOTICE.md`.
+Lisans: MIT, bkz. `LICENSE` ve `NOTICE.md`.
