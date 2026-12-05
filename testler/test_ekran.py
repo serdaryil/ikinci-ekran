@@ -37,3 +37,11 @@ def test_kur_komutlari():
 def test_kaynaklar_kaydi_lisans_ve_yazar_tasir():
     k = json.loads((ekran.KOK / "kaynaklar.json").read_text(encoding="utf-8"))["bilesenler"]
     assert all(v["lisans"] == "MIT" and v["yazar"] and v["commit"] for v in k.values())
+
+
+def test_panel_secenekleri_sparescreene_gecer(monkeypatch):
+    gelen = {}
+    monkeypatch.setattr(ekran.subprocess, "call", lambda cmd, env=None: gelen.setdefault("cmd", cmd) and 0)
+    monkeypatch.setattr(ekran, "BIL", ekran.KOK)  # var olan bir klasor
+    assert ekran.main(["panel", "--demo", "--host", "127.0.0.1"]) == 0
+    assert gelen["cmd"][-3:] == ["--demo", "--host", "127.0.0.1"]

@@ -103,7 +103,11 @@ def main(argv: list[str] | None = None) -> int:
     k = alt.add_parser("kur")
     k.add_argument("ne", choices=["monitor"])
     k.add_argument("--calistir", action="store_true")
-    a = ap.parse_args(argv)
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["panel"]:                     # secenekler oldugu gibi SpareScreen'e gider (--demo, --host ...)
+        a = argparse.Namespace(komut="panel", ek=argv[1:])
+    else:
+        a = ap.parse_args(argv)
 
     if a.komut == "durum":
         print(json.dumps(durum(), ensure_ascii=False, indent=2))
